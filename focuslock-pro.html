@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FocusLock Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090f;--bg2:#111118;--bg3:#18181f;--sf:#1d1d27;--sf2:#252533;
+  --p:#7c6dfa;--pl:#a89cfb;--pd:#5548d9;
+  --t:#00c9a7;--tl:#33debb;--td:#009e84;
+  --a:#f5a623;--r:#e8453c;
+  --g2:#4ade80;
+  --tx:#f0f0ff;--tx2:#8888aa;--tx3:#444460;
+  --bd:rgba(124,109,250,.18);--bd2:rgba(255,255,255,.07);
+  --glow:0 0 24px rgba(124,109,250,.3);
+  --tglow:0 0 24px rgba(0,201,167,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx)}
+
+/* ── ONBOARDING ── */
+#ob{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;gap:0}
+#ob.hide{animation:zOut .4s forwards}
+@keyframes zOut{to{opacity:0;transform:scale(1.04);pointer-events:none}}
+.ob-logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:var(--glow);animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.ob-logo svg{width:38px;height:38px;fill:white}
+.ob-h{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:5px;text-align:center}
+.ob-h span{background:linear-gradient(90deg,var(--pl),var(--tl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ob-s{font-size:13px;color:var(--tx2);margin-bottom:28px;text-align:center;line-height:1.6}
+.ob-card{width:100%;max-width:360px;background:var(--sf);border:1px solid var(--bd2);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.ob-lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.ob-inp{background:var(--bg3);border:1.5px solid var(--bd2);border-radius:11px;padding:12px 15px;font-size:15px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:border-color .2s}
+.ob-inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,109,250,.1)}
+.ob-inp::placeholder{color:var(--tx3)}
+.av-row{display:flex;gap:9px;flex-wrap:wrap}
+.av-o{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer;border:2px solid transparent;background:var(--bg3);transition:all .18s}
+.av-o:hover{border-color:var(--pl)}
+.av-o.sel{border-color:var(--p);background:rgba(124,109,250,.14);box-shadow:var(--glow)}
+.ob-btn{background:linear-gradient(135deg,var(--p),var(--pd));color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;transition:opacity .2s;margin-top:2px}
+.ob-btn:hover{opacity:.9}
+.ob-btn:active{transform:scale(.98)}
+
+/* ── API KEY MODAL ── */
+#apiModal{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center}
+#apiModal.on{display:flex}
+.api-sheet{background:var(--bg2);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:420px;border-top:1px solid var(--bd2);animation:su .3s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:none}}
+.api-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.api-sub{font-size:12px;color:var(--tx2);margin-bottom:14px;line-height:1.5}
+.api-sub a{color:var(--a);text-decoration:none}
+.api-row{display:flex;gap:8px}
+.api-inp{flex:1;background:var(--bg3);border:1.5px solid rgba(245,166,35,.25);border-radius:10px;padding:10px 13px;font-size:13px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.api-inp:focus{border-color:var(--a)}
+.api-inp::placeholder{color:var(--tx3)}
+.api-sv{background:linear-gradient(135deg,var(--a),#d4890a);color:white;border:none;border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600}
+.api-skip{width:100%;background:none;border:1px solid var(--bd2);border-radius:10px;padding:10px;font-size:12px;color:var(--tx3);cursor:pointer;margin-top:8px;font-family:'DM Sans',sans-serif}
+.api-skip:hover{color:var(--tx2)}
+
+/* ── SHELL ── */
+#shell{width:100%;max-width:420px;margin:0 auto;height:100vh;display:none;flex-direction:column;overflow:hidden}
+#shell.on{display:flex}
+
+/* ── TOPBAR ── */
+.topbar{padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd2);flex-shrink:0;background:var(--bg)}
+.tl{display:flex;align-items:center;gap:8px}
+.logo-sm{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center}
+.logo-sm svg{width:17px;height:17px;fill:white}
+.app-n{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.app-n span{color:var(--pl)}
+.tr{display:flex;align-items:center;gap:7px}
+.upill{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd2);border-radius:18px;padding:4px 11px 4px 5px;cursor:pointer;transition:border-color .2s}
+.upill:hover{border-color:var(--p)}
+.uav{width:24px;height:24px;border-radius:50%;background:var(--p);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.unm{font-size:11px;font-weight:500;color:var(--tx)}
+.pts-b{background:rgba(124,109,250,.16);border:1px solid var(--bd);border-radius:14px;padding:3px 9px;font-size:11px;color:var(--pl)}
+.stk-b{background:rgba(245,166,35,.13);border:1px solid rgba(245,166,35,.25);border-radius:14px;padding:3px 9px;font-size:11px;color:var(--a)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;overflow-x:hidden}
+.main::-webkit-scrollbar{width:0}
+.sc{display:none;padding:14px;animation:fi .22s ease}
+.sc.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:flex;border-top:1px solid var(--bd2);background:var(--bg);flex-shrink:0;padding:0 0 env(safe-area-inset-bottom)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;cursor:pointer;border:none;background:none;color:var(--tx3);transition:color .18s;font-family:'DM Sans',sans-serif;position:relative}
+.ni svg{width:20px;height:20px}
+.ni span{font-size:9px;font-weight:500}
+.ni.active{color:var(--p)}
+.ni.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:22px;height:2px;background:var(--p);border-radius:0 0 3px 3px}
+
+/* ── COMMON COMPONENTS ── */
+.sec{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 7px}
+.card{background:var(--sf);border-radius:13px;padding:13px;border:1px solid var(--bd2);margin-bottom:9px}
+.coach{background:linear-gradient(135deg,rgba(124,109,250,.14),rgba(124,109,250,.04));border:1px solid var(--bd);border-radius:11px;padding:11px 13px;font-size:12px;color:var(--pl);line-height:1.65;margin-bottom:9px;position:relative}
+.coach.g{background:linear-gradient(135deg,rgba(0,201,167,.1),rgba(0,201,167,.03));border-color:rgba(0,201,167,.28);color:var(--tl)}
+.coach.ai{background:linear-gradient(135deg,rgba(26,195,120,.09),rgba(124,109,250,.06));border-color:rgba(26,195,120,.22);color:#a8f0d0}
+.pw{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin:6px 0 3px}
+.pf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--pl));transition:width .4s}
+.pf.g{background:linear-gradient(90deg,var(--t),var(--tl))}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px}
+.sb{background:var(--sf);border-radius:11px;padding:11px 6px;text-align:center;border:1px solid var(--bd2)}
+.sv{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--tx)}
+.sl{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* ── TASKS ── */
+.tr2{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--bd2)}
+.tr2:last-child{border-bottom:none}
+.chk{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--tx3);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.chk.on{background:var(--t);border-color:var(--t)}
+.chk.on::after{content:'';width:7px;height:4px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg);margin-top:-2px}
+.tt{flex:1;font-size:12px;color:var(--tx);line-height:1.4}
+.tt.done{text-decoration:line-through;color:var(--tx3)}
+.tg{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(124,109,250,.18);color:var(--pl);white-space:nowrap}
+.tg.g{background:rgba(0,201,167,.12);color:var(--tl)}
+.tg.h{background:rgba(245,166,35,.12);color:var(--a)}
+.del-btn{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px;padding:2px 4px;border-radius:5px;transition:color .15s;flex-shrink:0}
+.del-btn:hover{color:var(--r)}
+.add-row{display:flex;gap:7px;margin-top:9px}
+.add-inp{flex:1;background:var(--bg3);border:1.5px solid var(--bd2);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.add-inp:focus{border-color:var(--p)}
+.add-inp::placeholder{color:var(--tx3)}
+.add-btn{background:var(--p);color:white;border:none;border-radius:9px;padding:8px 13px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:background .18s;white-space:nowrap}
+.add-btn:hover{background:var(--pd)}
+
+/* ── GEMINI AI COACH (HOME) ── */
+.gem-box{border:1.5px solid rgba(26,195,120,.22);border-radius:14px;padding:14px;margin-bottom:12px;background:linear-gradient(135deg,rgba(26,195,120,.07),rgba(124,109,250,.05));position:relative;overflow:hidden}
+.gem-box::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(26,195,120,.12),transparent);border-radius:50%}
+.gem-hdr{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.gem-ico{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#1ac378,#4285f4);display:flex;align-items:center;justify-content:center;font-size:13px}
+.gem-title{font-size:11px;font-weight:600;color:#4ade80;letter-spacing:.3px}
+.gem-badge{font-size:9px;background:rgba(26,195,120,.18);color:#4ade80;border:1px solid rgba(26,195,120,.28);border-radius:7px;padding:2px 6px;margin-left:auto}
+.gem-cfg{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:13px;padding:2px}
+.gem-msg{font-size:12px;color:#b8f0d8;line-height:1.7;min-height:32px}
+.gem-msg.dim{color:var(--tx3);font-style:italic}
+.gem-chat-hist{margin-top:9px;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.gem-chat-hist::-webkit-scrollbar{width:0}
+.bbl{padding:7px 10px;border-radius:9px;font-size:11px;line-height:1.6;animation:fi .2s ease}
+.bbl.u{background:rgba(124,109,250,.16);color:var(--pl);align-self:flex-end;max-width:84%;border-radius:9px 9px 2px 9px}
+.bbl.b{background:rgba(26,195,120,.1);color:#a8f0d0;align-self:flex-start;max-width:90%;border-radius:9px 9px 9px 2px}
+.gem-inp-row{display:flex;gap:7px;margin-top:10px}
+.gem-inp{flex:1;background:var(--bg3);border:1.5px solid rgba(26,195,120,.18);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.gem-inp:focus{border-color:rgba(26,195,120,.45)}
+.gem-inp::placeholder{color:var(--tx3)}
+.gem-send{background:linear-gradient(135deg,#1ac378,#0ea866);color:white;border:none;border-radius:9px;padding:8px 13px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;white-space:nowrap;transition:opacity .18s}
+.gem-send:hover{opacity:.9}
+.gem-send:disabled{opacity:.45;cursor:not-allowed}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots span{width:4px;height:4px;border-radius:50%;background:#4ade80;animation:db .7s infinite}
+.dots span:nth-child(2){animation-delay:.12s}
+.dots span:nth-child(3){animation-delay:.24s}
+@keyframes db{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}
+
+/* ── STUDY AI ── */
+.tg2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.tc{border:1px solid var(--bd2);border-radius:11px;padding:12px 10px;cursor:pointer;text-align:center;background:var(--sf);transition:all .18s}
+.tc:hover{border-color:var(--t);background:rgba(0,201,167,.06)}
+.tc:active{transform:scale(.97)}
+.tic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;font-size:16px}
+.tn{font-size:12px;font-weight:500;color:var(--tx)}
+.ts2{font-size:10px;color:var(--tx2);margin-top:2px}
+.uz{border:1.5px dashed rgba(0,201,167,.3);border-radius:11px;padding:18px 14px;text-align:center;cursor:pointer;margin-bottom:7px;transition:all .18s}
+.uz:hover{border-color:var(--t);background:rgba(0,201,167,.04)}
+.sc-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:7px;padding:7px 10px;margin-bottom:5px;border:1px solid var(--bd2)}
+.sc-ico{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sc-nm{flex:1;font-size:12px;color:var(--tx)}
+.sc-sz{font-size:10px;color:var(--tx3)}
+.sc-del{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:14px;padding:2px}
+.sc-del:hover{color:var(--r)}
+.bk-btn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t);cursor:pointer;margin-bottom:11px;font-weight:500;background:none;border:none;font-family:'DM Sans',sans-serif;padding:0}
+.bk-btn svg{width:14px;height:14px;fill:var(--t)}
+
+/* flashcards */
+.fc-wrap{background:linear-gradient(135deg,rgba(124,109,250,.2),rgba(162,155,254,.08));border:1px solid rgba(124,109,250,.35);border-radius:13px;padding:22px 16px;text-align:center;min-height:140px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;margin-bottom:9px;transition:transform .15s,box-shadow .15s}
+.fc-wrap:hover{transform:scale(1.01);box-shadow:var(--glow)}
+.fc-side{font-size:10px;color:var(--pl);margin-bottom:8px;font-weight:600;letter-spacing:.4px}
+.fc-txt{font-size:13px;font-weight:500;color:var(--tx);line-height:1.55}
+.fc-hint{font-size:10px;color:var(--tx3);margin-top:9px}
+.fc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fc-nav-btn{background:var(--sf2);border:1px solid var(--bd2);border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--tx);font-family:'DM Sans',sans-serif;transition:background .15s}
+.fc-nav-btn:hover{background:var(--sf)}
+.fc-ctr{font-size:11px;color:var(--tx2)}
+.fc-rate{display:flex;gap:7px;margin-bottom:9px}
+.fc-rate-btn{flex:1;border:none;border-radius:8px;padding:8px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:opacity .15s}
+.fc-rate-btn:hover{opacity:.85}
+.fc-y{background:rgba(0,201,167,.18);color:var(--tl)}
+.fc-n{background:rgba(232,69,60,.15);color:#ff7675}
+
+/* quiz */
+.q-txt{font-size:13px;font-weight:500;color:var(--tx);line-height:1.55;margin-bottom:11px}
+.q-opt{border:1px solid var(--bd2);border-radius:9px;padding:10px 13px;font-size:12px;color:var(--tx);cursor:pointer;margin-bottom:6px;background:var(--sf);transition:all .18s}
+.q-opt:hover{border-color:var(--p)}
+.q-opt.ok{border-color:var(--t);background:rgba(0,201,167,.12);color:var(--tl)}
+.q-opt.no{border-color:var(--r);background:rgba(232,69,60,.1);color:#ff7675}
+.q-next{display:none;width:100%;background:var(--t);color:white;border:none;border-radius:8px;padding:9px;font-size:12px;cursor:pointer;margin-top:7px;font-family:'DM Sans',sans-serif}
+
+/* qa chat */
+.qa-msgs{display:flex;flex-direction:column;gap:7px;padding-bottom:9px;max-height:280px;overflow-y:auto}
+.qa-msgs::-webkit-scrollbar{width:0}
+.qa-b{border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.6;max-width:88%}
+.qa-ai{background:var(--sf);color:var(--tx);border-top-left-radius:2px;border:1px solid var(--bd2)}
+.qa-us{background:rgba(124,109,250,.2);color:var(--pl);margin-left:auto;border-top-right-radius:2px}
+.qa-inp-row{display:flex;gap:7px;padding:9px 0 0;border-top:1px solid var(--bd2);margin-top:7px}
+.qa-inp{flex:1;background:var(--sf);border:1px solid var(--bd2);border-radius:16px;padding:8px 13px;font-size:12px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.qa-inp:focus{border-color:var(--t)}
+.qa-inp::placeholder{color:var(--tx3)}
+.qa-snd{width:32px;height:32px;border-radius:50%;background:var(--t);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+.qa-snd:hover{background:var(--td)}
+.qa-snd svg{width:14px;height:14px;fill:white}
+
+/* podcast */
+.pod-card{background:var(--sf);border-radius:12px;padding:13px;margin-bottom:9px;border:1px solid var(--bd2)}
+.pod-title{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px}
+.pod-sub{font-size:10px;color:var(--tx2);margin-bottom:10px}
+.pod-hosts{display:flex;gap:9px;margin-bottom:9px}
+.pod-host{display:flex;align-items:center;gap:5px}
+.pod-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500}
+.pod-hn{font-size:10px;color:var(--tx2)}
+.pod-wave{display:flex;align-items:flex-end;gap:2px;height:26px;margin-bottom:9px}
+.pod-bar{width:4px;border-radius:2px;background:rgba(0,201,167,.35);transition:height .15s}
+.pod-bar.ac{background:var(--t);animation:wa .7s ease-in-out infinite alternate}
+@keyframes wa{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.pod-ctrl{display:flex;align-items:center;gap:9px}
+.pod-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd2);background:var(--bg3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.pod-btn svg{width:13px;height:13px;fill:var(--tx)}
+.pod-play{background:var(--t);border-color:var(--t)}
+.pod-play svg{fill:white}
+.pod-prog{flex:1;height:3px;background:var(--sf2);border-radius:2px;overflow:hidden;cursor:pointer}
+.pod-pf{height:100%;background:var(--t);border-radius:2px;transition:width .3s}
+.pod-time{font-size:10px;color:var(--tx2);white-space:nowrap}
+.transcript{font-size:11px;line-height:1.65}
+.tx-line{padding:5px 0;border-bottom:1px solid var(--bd2)}
+.tx-line:last-child{border-bottom:none}
+.tx-ai{color:var(--pl)}
+.tx-us{color:var(--tl)}
+
+/* ── FOCUS TIMER ── */
+.mood-g{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:7px 0}
+.mb{border:1.5px solid var(--bd2);border-radius:9px;padding:7px 3px;text-align:center;cursor:pointer;background:var(--sf);transition:all .18s}
+.mb:hover,.mb.sel{border-color:var(--p);background:rgba(124,109,250,.12)}
+.me2{font-size:18px;display:block;margin-bottom:2px}
+.ml{font-size:9px;color:var(--tx2)}
+.sess-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.so{border:1.5px solid var(--bd2);border-radius:9px;padding:9px 6px;text-align:center;cursor:pointer;background:var(--sf);transition:all .18s}
+.so.sel{border-color:var(--p);background:rgba(124,109,250,.12)}
+.so-t{font-size:11px;font-weight:600;color:var(--tx)}
+.so-s{font-size:9px;color:var(--tx3);margin-top:2px}
+.twr{text-align:center;padding:14px 0 10px}
+.tring{width:144px;height:144px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center}
+.tring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.tnum{font-family:'Syne',sans-serif;font-size:38px;font-weight:700;color:var(--tx)}
+.tlbl{font-size:11px;color:var(--tx2);margin-top:3px}
+.stbtn{width:100%;background:linear-gradient(135deg,var(--p),var(--pd));color:white;border:none;border-radius:11px;padding:13px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:7px;box-shadow:var(--glow);transition:opacity .18s}
+.stbtn:hover{opacity:.9}
+.stbtn.run{background:linear-gradient(135deg,var(--r),#b83232);box-shadow:0 0 20px rgba(232,69,60,.28)}
+
+/* ── BLOCKER ── */
+.blk-b{display:inline-flex;align-items:center;gap:5px;background:rgba(232,69,60,.13);border:1px solid rgba(232,69,60,.28);color:#ff7675;font-size:11px;padding:4px 10px;border-radius:11px;margin-bottom:9px}
+.blk-dot{width:5px;height:5px;border-radius:50%;background:#ff7675;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.28}}
+.ar2{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--bd2)}
+.ar2:last-child{border-bottom:none}
+.aico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.anm{flex:1;font-size:12px;color:var(--tx)}
+.ast{font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.ast.blk{background:rgba(232,69,60,.14);color:#ff7675}
+.ast.alw{background:rgba(0,201,167,.1);color:var(--tl)}
+.tog{position:relative;width:36px;height:20px}
+.tog input{opacity:0;width:0;height:0}
+.tsl{position:absolute;inset:0;background:var(--sf2);border-radius:10px;cursor:pointer;transition:background .18s}
+.tsl::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog input:checked+.tsl{background:var(--r)}
+.tog input:checked+.tsl::before{transform:translateX(16px)}
+
+/* ── FRIENDS ── */
+.fr-add{background:linear-gradient(135deg,var(--sf),var(--bg3));border:1.5px dashed rgba(124,109,250,.3);border-radius:13px;padding:14px;margin-bottom:9px}
+.fa-r{display:flex;gap:7px;margin-top:9px}
+.fa-i{flex:1;background:var(--bg);border:1.5px solid var(--bd2);border-radius:9px;padding:9px 12px;font-size:12px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.fa-i:focus{border-color:var(--p)}
+.fa-i::placeholder{color:var(--tx3)}
+.fa-b{background:linear-gradient(135deg,var(--p),var(--pd));color:white;border:none;border-radius:9px;padding:9px 14px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;white-space:nowrap}
+.fr-card{background:var(--sf);border:1px solid var(--bd2);border-radius:11px;padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:7px;transition:border-color .18s}
+.fr-card.me{border-color:rgba(124,109,250,.35);background:linear-gradient(135deg,rgba(124,109,250,.1),var(--sf))}
+.f-av{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--bd2);flex-shrink:0}
+.f-inf{flex:1}
+.f-nm{font-size:13px;font-weight:600;color:var(--tx)}
+.f-pts{font-size:10px;color:var(--tx2);margin-top:2px}
+.f-rk{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;color:var(--p);width:26px;text-align:center}
+.f-rk.r1{color:var(--a)}.f-rk.r2{color:#b2bec3}.f-rk.r3{color:#cd7f32}
+.f-del{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:16px;padding:3px 5px;border-radius:5px}
+.f-del:hover{color:var(--r)}
+.me-bdg{font-size:9px;background:var(--p);color:white;border-radius:7px;padding:1px 5px;margin-left:5px}
+.ch-c{border:1px solid var(--bd2);border-radius:9px;padding:10px 12px;margin-bottom:7px;background:var(--sf)}
+.ch-t{font-size:12px;font-weight:500;color:var(--tx)}
+.ch-s{font-size:10px;color:var(--tx2);margin-top:2px;margin-bottom:7px}
+.ch-r{display:flex;align-items:center;gap:7px}
+.ch-p{font-size:10px;font-weight:500;color:var(--pl);white-space:nowrap}
+.stk-r{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.sd{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.sd.on{background:var(--p);color:white}
+.sd.off{background:var(--sf);color:var(--tx3)}
+.sd.td{background:rgba(124,109,250,.2);color:var(--pl);border:1.5px solid var(--p)}
+.bdg-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:7px 0}
+.bc2{background:var(--sf);border-radius:9px;padding:9px;text-align:center;border:1px solid var(--bd2)}
+.bc2.on{border-color:rgba(124,109,250,.35);background:rgba(124,109,250,.08)}
+.bi{font-size:18px;display:block;margin-bottom:3px}
+.bn{font-size:9px;color:var(--tx2)}
+.bc2.on .bn{color:var(--pl)}
+
+/* ── STATS ── */
+.bc-wrap{display:flex;align-items:flex-end;gap:5px;height:72px;margin:7px 0}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bc-f{width:100%;border-radius:3px 3px 0 0;background:rgba(124,109,250,.28);min-height:3px}
+.bc-f.td{background:var(--p)}
+.bc-d{font-size:9px;color:var(--tx3)}
+.kp{display:flex;gap:7px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--bd2)}
+.kp:last-child{border-bottom:none}
+.kd{width:6px;height:6px;border-radius:50%;background:var(--t);flex-shrink:0;margin-top:4px}
+.kt{font-size:12px;color:var(--tx);line-height:1.5}
+
+/* ── PROFILE MODAL ── */
+#profModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
+#profModal.on{display:flex}
+.pm-sheet{background:var(--bg2);border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:420px;border-top:1px solid var(--bd2);animation:su .28s ease}
+.pm-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.pm-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.pm-close{background:var(--sf2);border:none;color:var(--tx2);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.pm-av{width:66px;height:66px;border-radius:18px;border:2.5px solid var(--p);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;background:var(--sf);box-shadow:var(--glow)}
+.pm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+.pm-s{background:var(--bg3);border-radius:9px;padding:9px;text-align:center}
+.pm-sv{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.pm-sl{font-size:9px;color:var(--tx3);margin-top:2px}
+.pm-fld{margin-bottom:12px}
+.pm-lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.pm-inp{width:100%;background:var(--bg3);border:1.5px solid var(--bd2);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--tx);font-family:'DM Sans',sans-serif;outline:none}
+.pm-inp:focus{border-color:var(--p)}
+.pm-av-pick{display:flex;gap:7px;flex-wrap:wrap}
+.pm-av-o{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border:2px solid transparent;background:var(--bg3);transition:all .18s}
+.pm-av-o:hover{border-color:var(--pl)}
+.pm-av-o.sel{border-color:var(--p);background:rgba(124,109,250,.13)}
+.pm-save{background:linear-gradient(135deg,var(--p),var(--pd));color:white;border:none;border-radius:11px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;margin-top:5px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--sf2);border:1px solid var(--bd);border-radius:18px;padding:7px 14px;font-size:12px;color:var(--tx);opacity:0;transition:all .28s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="ob">
+  <div class="ob-logo"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+  <div class="ob-h">Focus<span>Lock</span></div>
+  <div class="ob-s">Pehle kaam, phir scroll.<br>Apna profile banao aur shuru karo! 🚀</div>
+  <div class="ob-card">
+    <div><div class="ob-lbl">Tera naam</div><input class="ob-inp" id="ob-nm" placeholder="Jaise: Rahul, Priya..." maxlength="20" onkeydown="if(event.key==='Enter')doOb()"></div>
+    <div><div class="ob-lbl">Avatar chuno</div><div class="av-row" id="avRow"></div></div>
+    <button class="ob-btn" onclick="doOb()">FocusLock Shuru Karo 🚀</button>
+  </div>
+</div>
+
+<!-- API KEY MODAL -->
+<div id="apiModal" onclick="closeApiOutside(event)">
+  <div class="api-sheet">
+    <div class="api-title">✨ Gemini AI Coach</div>
+    <div class="api-sub">Free API key lo: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a><br>Daalo aur real AI coach activate karo!</div>
+    <div class="api-row">
+      <input class="api-inp" id="apiInp" type="password" placeholder="AIza..." onkeydown="if(event.key==='Enter')saveKey()">
+      <button class="api-sv" onclick="saveKey()">Save</button>
+    </div>
+    <button class="api-skip" onclick="closeApi()">Baad mein dalunga (AI off rahega)</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profModal" onclick="closeProfOut(event)">
+  <div class="pm-sheet">
+    <div class="pm-hdr"><div class="pm-title">Mera Profile</div><button class="pm-close" onclick="closeProf()">✕</button></div>
+    <div class="pm-av" id="pmAv"></div>
+    <div class="pm-stats">
+      <div class="pm-s"><div class="pm-sv" id="pmPts">0</div><div class="pm-sl">Points</div></div>
+      <div class="pm-s"><div class="pm-sv" id="pmTasks">0</div><div class="pm-sl">Tasks done</div></div>
+      <div class="pm-s"><div class="pm-sv" id="pmStreak">0</div><div class="pm-sl">Streak</div></div>
+    </div>
+    <div class="pm-fld"><div class="pm-lbl">Naam badlo</div><input class="pm-inp" id="pmNm" placeholder="Tera naam..."></div>
+    <div class="pm-fld"><div class="pm-lbl">Avatar badlo</div><div class="pm-av-pick" id="pmPick"></div></div>
+    <button class="pm-save" onclick="saveProf()">Save karo ✓</button>
+  </div>
+</div>
+
+<!-- MAIN SHELL -->
+<div id="shell">
+  <div class="topbar">
+    <div class="tl">
+      <div class="logo-sm"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:white"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+      <div class="app-n">Focus<span>Lock</span></div>
+    </div>
+    <div class="tr">
+      <div class="upill" onclick="openProf()"><div class="uav" id="topAv"></div><div class="unm" id="topNm">...</div></div>
+      <div class="stk-b">🔥 <span id="topStk">0</span></div>
+      <div class="pts-b">⚡ <span id="topPts">0</span></div>
+    </div>
+  </div>
+
+  <div class="main" id="ms">
+
+    <!-- HOME -->
+    <div id="s-home" class="sc on">
+      <div class="sg">
+        <div class="sb"><div class="sv" id="stT">0/0</div><div class="sl">Tasks</div></div>
+        <div class="sb"><div class="sv" id="stF">0m</div><div class="sl">Focus</div></div>
+        <div class="sb"><div class="sv" id="stR">#1</div><div class="sl">Rank</div></div>
+        <div class="sb"><div class="sv" id="stB">2</div><div class="sl">Blocked</div></div>
+      </div>
+
+      <!-- GEMINI BOX -->
+      <div class="gem-box">
+        <div class="gem-hdr">
+          <div class="gem-ico">✨</div>
+          <div class="gem-title">Gemini AI Coach</div>
+          <div class="gem-badge">Powered by Google</div>
+          <button class="gem-cfg" onclick="document.getElementById('apiModal').classList.add('on')" title="API Key">⚙️</button>
+        </div>
+        <div class="gem-msg dim" id="gemMsg">API key daalo — real AI coach activate hoga! 🤖</div>
+        <div class="gem-chat-hist" id="gemHist"></div>
+        <div class="gem-inp-row">
+          <input class="gem-inp" id="gemInp" placeholder="Coach se kuch poocho..." onkeydown="if(event.key==='Enter')askGem()">
+          <button class="gem-send" id="gemSend" onclick="askGem()">Poocho ✨</button>
+        </div>
+      </div>
+
+      <div class="coach" id="hCoach">Apna pehla task add karo aur journey shuru karo! 💪</div>
+      <div class="sec">Aaj ki priorities</div>
+      <div class="card">
+        <div id="taskList"></div>
+        <div class="add-row">
+          <input class="add-inp" id="taskInp" placeholder="Nayi priority likho..." onkeydown="if(event.key==='Enter')addTask()">
+          <button class="add-btn" onclick="addTask()">+ Add</button>
+        </div>
+        <div class="pw"><div class="pf" id="taskProg" style="width:0%"></div></div>
+        <div style="font-size:10px;color:var(--tx3);text-align:right;margin-top:3px" id="taskLbl">0 of 0 complete</div>
+      </div>
+    </div>
+
+    <!-- STUDY AI -->
+    <div id="s-study" class="sc">
+      <div id="st-home">
+        <div class="uz" onclick="simUpload()">
+          <div style="font-size:26px;margin-bottom:7px">📄</div>
+          <div class="tn">Notes ya PDF daalo</div>
+          <div class="ts2">PDF, image, text — sab chalega</div>
+        </div>
+        <div id="fileList"></div>
+        <div class="sec">Kya karna hai?</div>
+        <div class="tg2">
+          <div class="tc" onclick="showSub('fc')"><div class="tic" style="background:rgba(124,109,250,.18);font-size:18px">🃏</div><div class="tn">Flashcards</div><div class="ts2">Concepts yaad karo</div></div>
+          <div class="tc" onclick="showSub('quiz')"><div class="tic" style="background:rgba(0,201,167,.14);font-size:18px">❓</div><div class="tn">Quiz</div><div class="ts2">MCQ test lo</div></div>
+          <div class="tc" onclick="showSub('pod')"><div class="tic" style="background:rgba(245,166,35,.13);font-size:18px">🎙️</div><div class="tn">AI Podcast</div><div class="ts2">2 voices mein</div></div>
+          <div class="tc" onclick="showSub('qa')"><div class="tic" style="background:rgba(0,201,167,.12);font-size:18px">💬</div><div class="tn">Notes Q&A</div><div class="ts2">Kuch bhi poochho</div></div>
+        </div>
+        <div class="coach g" id="studyCoach">Notes daalo — AI unhe padh ke flashcards, quiz sab banayega! 📖</div>
+      </div>
+
+      <!-- FLASHCARDS -->
+      <div id="st-fc" style="display:none">
+        <button class="bk-btn" onclick="hideSub()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Study AI</button>
+        <div class="fc-wrap" onclick="flipCard()">
+          <div class="fc-side" id="fcSide">QUESTION — tap to flip</div>
+          <div class="fc-txt" id="fcTxt">Loading...</div>
+          <div class="fc-hint" id="fcHint">Tap karo to see answer</div>
+        </div>
+        <div class="fc-nav">
+          <button class="fc-nav-btn" onclick="prevCard()">← Prev</button>
+          <div class="fc-ctr" id="fcCtr">1 / 4</div>
+          <button class="fc-nav-btn" onclick="nextCard()">Next →</button>
+        </div>
+        <div class="fc-rate">
+          <button class="fc-rate-btn fc-y" onclick="nextCard()">✓ Yaad tha</button>
+          <button class="fc-rate-btn fc-n" onclick="nextCard()">↩ Dobara dekho</button>
+        </div>
+        <div class="pw"><div class="pf g" id="fcProg" style="width:25%"></div></div>
+        <div style="font-size:10px;color:var(--tx3);text-align:right;margin-top:3px" id="fcLbl">1 of 4 seen</div>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="st-quiz" style="display:none">
+        <button class="bk-btn" onclick="hideSub()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Study AI</button>
+        <div class="card">
+          <div style="display:flex;gap:7px;margin-bottom:11px">
+            <div style="background:var(--bg3);border-radius:7px;padding:5px 11px;font-size:11px;color:var(--tx2)">Q <span id="qNum">1</span>/5</div>
+            <div style="background:var(--bg3);border-radius:7px;padding:5px 11px;font-size:11px;color:var(--tx2)">Score: <span id="qScore">0</span></div>
+          </div>
+          <div class="q-txt" id="qTxt"></div>
+          <div id="qOpts"></div>
+          <button class="q-next" id="qNext" onclick="nextQ()">Agla sawaal →</button>
+        </div>
+      </div>
+
+      <!-- PODCAST -->
+      <div id="st-pod" style="display:none">
+        <button class="bk-btn" onclick="hideSub()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Study AI</button>
+        <div class="pod-card">
+          <div class="pod-title">Newton's Laws — Ek Conversation</div>
+          <div class="pod-sub">Physics Ch.3 · 8 min · AI generated</div>
+          <div class="pod-hosts">
+            <div class="pod-host"><div class="pod-av" style="background:rgba(124,109,250,.22);color:var(--pl)">AI</div><div class="pod-hn">Arya (Teacher)</div></div>
+            <div class="pod-host"><div class="pod-av" style="background:rgba(0,201,167,.18);color:var(--tl)">S</div><div class="pod-hn">Sam (Student)</div></div>
+          </div>
+          <div class="pod-wave" id="podWave"></div>
+          <div class="pod-ctrl">
+            <div class="pod-btn"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></div>
+            <div class="pod-btn pod-play" id="podPlayBtn" onclick="togPod()"><svg viewBox="0 0 24 24" id="podIco"><path d="M8 5v14l11-7z"/></svg></div>
+            <div class="pod-btn"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.27 2.14L8 14.14V9.86zM16 6h2v12h-2z"/></svg></div>
+            <div class="pod-prog" onclick="seekPod(event)"><div class="pod-pf" id="podPf"></div></div>
+            <div class="pod-time" id="podTime">0:00 / 8:00</div>
+          </div>
+        </div>
+        <div class="sec">Transcript</div>
+        <div class="card transcript">
+          <div class="tx-line"><span class="tx-ai">Arya:</span> Sam, aaj Newton ke laws padh rahe hain — bahut interesting hai real life mein!</div>
+          <div class="tx-line"><span class="tx-us">Sam:</span> Bhai inertia samajh nahi aata — kya hota hai exactly?</div>
+          <div class="tx-line"><span class="tx-ai">Arya:</span> Ek ball table par rakh di — koi force nahi dega toh wahi rahegi. Yahi inertia!</div>
+          <div class="tx-line"><span class="tx-us">Sam:</span> Ohh! Toh isliye gaadi rokne par hum aage jhuk jaate hain?</div>
+          <div class="tx-line"><span class="tx-ai">Arya:</span> Exactly! Bilkul sahi. F=ma mein mass double ho toh acceleration half — try karo numericals se!</div>
+          <div class="tx-line"><span class="tx-us">Sam:</span> Rocket bhi teesra law use karta hai na?</div>
+          <div class="tx-line"><span class="tx-ai">Arya:</span> Haan bhai! Gas neeche phenke — rocket upar jaaye. Har action ka equal opposite reaction! 🚀</div>
+        </div>
+      </div>
+
+      <!-- QA CHAT -->
+      <div id="st-qa" style="display:none">
+        <button class="bk-btn" onclick="hideSub()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Study AI</button>
+        <div class="card" style="display:flex;flex-direction:column;">
+          <div class="qa-msgs" id="qaChat">
+            <div class="qa-b qa-ai">Namaste! Notes padh li hain. Physics aur Maths ke baare mein kuch bhi poochho — main notes ke basis par jawab dunga! 📚</div>
+          </div>
+          <div class="qa-inp-row">
+            <input class="qa-inp" id="qaInp" placeholder="Kuch bhi poochho..." onkeydown="if(event.key==='Enter')sendQA()">
+            <button class="qa-snd" onclick="sendQA()"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOCUS TIMER -->
+    <div id="s-focus" class="sc">
+      <div class="sec">Mood kya hai aaj?</div>
+      <div class="mood-g">
+        <div class="mb" onclick="selMood(this,0)"><span class="me2">😴</span><div class="ml">Thaka</div></div>
+        <div class="mb" onclick="selMood(this,1)"><span class="me2">😐</span><div class="ml">Theek</div></div>
+        <div class="mb sel" onclick="selMood(this,2)"><span class="me2">😊</span><div class="ml">Acha</div></div>
+        <div class="mb" onclick="selMood(this,3)"><span class="me2">🔥</span><div class="ml">Mast</div></div>
+        <div class="mb" onclick="selMood(this,4)"><span class="me2">😤</span><div class="ml">Stress</div></div>
+      </div>
+      <div class="coach" id="moodCoach">Mood acha hai! 45 min deep focus perfect rahega. Chalo! 🎯</div>
+      <div class="sec">Session type</div>
+      <div class="sess-g">
+        <div class="so sel" onclick="selSess(this,25,'Pomodoro')"><div class="so-t">Pomodoro</div><div class="so-s">25 + 5 min</div></div>
+        <div class="so" onclick="selSess(this,45,'Deep Work')"><div class="so-t">Deep Work</div><div class="so-s">45 min</div></div>
+        <div class="so" onclick="selSess(this,15,'Sprint')"><div class="so-t">Sprint</div><div class="so-s">15 min</div></div>
+      </div>
+      <div class="twr">
+        <div class="tring">
+          <svg width="144" height="144" viewBox="0 0 144 144">
+            <circle cx="72" cy="72" r="62" fill="none" stroke="rgba(124,109,250,.12)" stroke-width="8"/>
+            <circle cx="72" cy="72" r="62" fill="none" stroke="url(#tg)" stroke-width="8" stroke-dasharray="390" id="timerRing" stroke-dashoffset="0" stroke-linecap="round"/>
+            <defs><linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c6dfa"/><stop offset="100%" stop-color="#a89cfb"/></linearGradient></defs>
+          </svg>
+          <div><div class="tnum" id="timerDisp">25:00</div></div>
+        </div>
+        <div class="tlbl" id="timerLbl">Session ready hai</div>
+      </div>
+      <button class="stbtn" id="startBtn" onclick="togTimer()">▶ Start Focus Session</button>
+    </div>
+
+    <!-- BLOCKER -->
+    <div id="s-blocker" class="sc">
+      <div class="blk-b"><div class="blk-dot"></div>Strict mode active</div>
+      <div class="coach" id="blkCoach">Tasks complete karo — apps khud unlock honge! 🔓</div>
+      <div class="sec">Blocked apps</div>
+      <div class="card" id="appList">
+        <div class="ar2"><div class="aico" style="background:rgba(225,100,80,.16)">📸</div><div class="anm">Instagram</div><span class="ast blk" id="as0">Blocked</span><label class="tog"><input type="checkbox" checked onchange="updBlk(this,0)"><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="aico" style="background:rgba(200,40,40,.13)">▶</div><div class="anm">YouTube Shorts</div><span class="ast blk" id="as1">Blocked</span><label class="tog"><input type="checkbox" checked onchange="updBlk(this,1)"><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="aico" style="background:rgba(240,200,80,.1)">👻</div><div class="anm">Snapchat</div><span class="ast alw" id="as2">Allowed</span><label class="tog"><input type="checkbox" onchange="updBlk(this,2)"><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="aico" style="background:rgba(0,180,100,.1)">💬</div><div class="anm">WhatsApp Status</div><span class="ast blk" id="as3">Blocked</span><label class="tog"><input type="checkbox" checked onchange="updBlk(this,3)"><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="aico" style="background:rgba(100,80,240,.13)">🎵</div><div class="anm">TikTok</div><span class="ast alw" id="as4">Allowed</span><label class="tog"><input type="checkbox" onchange="updBlk(this,4)"><span class="tsl"></span></label></div>
+      </div>
+      <div class="sec">Strict settings</div>
+      <div class="card">
+        <div class="ar2"><div class="anm">Emergency bypass (5 min)</div><label class="tog"><input type="checkbox"><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="anm">Weekend bhi block karo</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+        <div class="ar2"><div class="anm">Friend unlock kar sakta hai</div><label class="tog"><input type="checkbox" checked><span class="tsl"></span></label></div>
+      </div>
+    </div>
+
+    <!-- FRIENDS -->
+    <div id="s-friends" class="sc">
+      <div class="fr-add">
+        <div class="tn" style="font-size:13px;font-weight:600">👥 Friend add karo</div>
+        <div class="fa-r">
+          <input class="fa-i" id="frInp" placeholder="Dost ka naam..." maxlength="20" onkeydown="if(event.key==='Enter')addFriend()">
+          <button class="fa-b" onclick="addFriend()">+ Add</button>
+        </div>
+      </div>
+      <div class="sec">Leaderboard</div>
+      <div id="frList"></div>
+      <div id="frEmpty" style="text-align:center;padding:22px;color:var(--tx3);font-size:12px;display:none">Abhi koi friend nahi. Upar se add karo! 🤝</div>
+      <div class="sec">Challenges</div>
+      <div class="ch-c"><div class="ch-t">7-day no reels challenge</div><div class="ch-s">3 friends participate kar rahe hain</div><div class="ch-r"><div class="pw" style="flex:1;margin:0"><div class="pf" style="width:71%"></div></div><div class="ch-p">+200 pts</div></div></div>
+      <div class="ch-c"><div class="ch-t">Morning focus — 5 din</div><div class="ch-s">Subah 8 baje session shuru karo</div><div class="ch-r"><div class="pw" style="flex:1;margin:0"><div class="pf" style="width:40%"></div></div><div class="ch-p">+150 pts</div></div></div>
+      <div class="sec">Streak</div>
+      <div class="stk-r" id="stkRow"></div>
+      <div class="sec">Badges</div>
+      <div class="bdg-g" id="bdgGrid"></div>
+    </div>
+
+    <!-- STATS -->
+    <div id="s-stats" class="sc">
+      <div class="sg">
+        <div class="sb"><div class="sv" id="wkF">0m</div><div class="sl">Focus wk</div></div>
+        <div class="sb"><div class="sv" id="wkT">0</div><div class="sl">Tasks done</div></div>
+        <div class="sb"><div class="sv" id="wkS">0</div><div class="sl">Streak</div></div>
+        <div class="sb"><div class="sv" id="wkC">0%</div><div class="sl">Complete</div></div>
+      </div>
+      <div class="sec">Daily focus (min)</div>
+      <div class="card"><div class="bc-wrap" id="barChart"></div></div>
+      <div class="sec">AI insight</div>
+      <div class="coach g" id="statsIns">Focus sessions karo — tab AI insight aayega! 📊</div>
+      <div class="sec">Achievements</div>
+      <div class="card" id="achList"></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <div class="bnav">
+    <button class="ni active" id="n-home" onclick="gS('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Home</span></button>
+    <button class="ni" id="n-study" onclick="gS('study')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg><span>Study AI</span></button>
+    <button class="ni" id="n-focus" onclick="gS('focus')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg><span>Focus</span></button>
+    <button class="ni" id="n-blocker" onclick="gS('blocker')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg><span>Blocker</span></button>
+    <button class="ni" id="n-friends" onclick="gS('friends')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 13.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Friends</span></button>
+    <button class="ni" id="n-stats" onclick="gS('stats')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><span>Stats</span></button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ══ CONSTANTS ══ */
+var AVS=['😎','🦁','🐯','🦊','🐻','🦋','🌟','⚡','🔥','🎯','🚀','💎'];
+var CARDS=[
+  {q:'Newton ke pehle law mein "inertia" ka kya matlab hai?',a:'Object apni state nahi badalta jab tak bahari force na lage. Rest mein rahega, motion mein rahega.'},
+  {q:'F = ma mein "a" kya represent karta hai?',a:'"a" = acceleration — velocity mein change ka rate per second. Mass zyada toh acceleration kam.'},
+  {q:'Newton ka teesra law kya kehta hai?',a:'Har action ka equal aur opposite reaction. Rocket gas neeche phenke toh rocket upar jaaye! 🚀'},
+  {q:'Inertia kis par depend karta hai?',a:'Sirf mass par. Zyada mass = zyada inertia = zyada force chahiye hota hai state change karne ke liye.'}
+];
+var QUIZ=[
+  {q:'Differentiation mein dy/dx kya represent karta hai?',o:['y ki value','x ke saath y ka rate of change','Area under curve','Slope of y-axis'],a:1},
+  {q:'d/dx (x²) kya hoga?',o:['x','x²','2x','2'],a:2},
+  {q:'Integration ka main use kab hota hai?',o:['Slope nikalne ke liye','Area under curve nikalne ke liye','Velocity se acceleration','Graph draw karne ke liye'],a:1},
+  {q:'Newton ke second law ke anusar agar mass double ho toh kya hoga (same force)?',o:['Acceleration double hoga','Acceleration same rahega','Acceleration half hoga','Force double hoga'],a:2},
+  {q:'F=ma mein agar F=0 toh kya hoga?',o:['Object ruk jaayega','a=0, object same state mein rahega','Object slow hoga','Mass change hoga'],a:1}
+];
+var QA_REPLIES=[
+  'Notes ke anusaar — Newton ka pehla law kehta hai ki object apni state tab tak nahi badalta jab tak net force zero ho.',
+  'Achha sawaal! Integration aur differentiation inverse operations hain — jaise addition aur subtraction ka pair.',
+  'F=ma formula mein: agar mass 2kg aur force 10N ho toh acceleration = 10/2 = 5 m/s² hoga.',
+  'Teesra law — har action ka equal opposite reaction. Zameen par jump karo toh zameen bhi tujhe uthata hai!',
+  'Inertia sirf mass par depend karta hai. Heavy object ko move karna mushkil — yahi inertia ka effect hai.'
+];
+var MOOD_MSGS=[
+  'Thaka hua hai — 15 min sprint kar. Ek chota kaam pakad. Chai pi! ☕',
+  'Theek hai — easy task se warm up karo phir bade kaam par! 📚',
+  'Mood acha! 45 min deep focus perfect rahega. Chalo shuru! 🎯',
+  'Full energy! Sabse mushkil kaam abhi pakdo — golden time! 🚀',
+  'Stressed? 5 min breathing, phir sirf ek priority. Ek kaam at a time. 🧘'
+];
+var MOOD_MINS=[15,25,45,50,20];
+
+/* ══ STATE ══ */
+var S={name:'',avatar:'😎',pts:0,streak:0,tasks:[],friends:[],focusMins:0,tasksTotal:0,dailyFocus:[0,0,0,0,0,0,0],achievements:[],blkStates:[true,true,false,true,false],files:[]};
+var gemKey='';
+
+function save(){try{localStorage.setItem('fl_pro',JSON.stringify(S));}catch(e){}}
+function load(){try{var d=localStorage.getItem('fl_pro');if(d)S=JSON.parse(d);var k=localStorage.getItem('fl_key');if(k)gemKey=k;}catch(e){}}
+
+/* ══ ONBOARDING ══ */
+var selAv='😎';
+function initOb(){
+  var row=document.getElementById('avRow');
+  AVS.forEach(function(av,i){var d=document.createElement('div');d.className='av-o'+(i===0?' sel':'');d.textContent=av;d.onclick=function(){document.querySelectorAll('.av-o').forEach(function(x){x.classList.remove('sel');});d.classList.add('sel');selAv=av;};row.appendChild(d);});
+}
+function doOb(){
+  var nm=document.getElementById('ob-nm').value.trim();
+  if(!nm){document.getElementById('ob-nm').focus();toast('Pehle naam likho! ✏️');return;}
+  S.name=nm;S.avatar=selAv;S.pts=10;S.streak=0;save();
+  document.getElementById('ob').classList.add('hide');
+  setTimeout(function(){document.getElementById('ob').style.display='none';document.getElementById('shell').classList.add('on');initApp();if(!gemKey)setTimeout(function(){document.getElementById('apiModal').classList.add('on');},700);},450);
+}
+
+/* ══ API KEY ══ */
+function saveKey(){
+  var k=document.getElementById('apiInp').value.trim();
+  if(!k){toast('Key khali hai!');return;}
+  gemKey=k;try{localStorage.setItem('fl_key',k);}catch(e){}
+  closeApi();toast('Gemini activate! ✨');
+  loadGemCoach();
+}
+function closeApi(){document.getElementById('apiModal').classList.remove('on');}
+function closeApiOutside(e){if(e.target===document.getElementById('apiModal'))closeApi();}
+
+/* ══ GEMINI ══ */
+async function callGemini(prompt){
+  if(!gemKey)return null;
+  try{
+    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+gemKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:180,temperature:0.8}})});
+    var d=await r.json();
+    if(d.error)throw new Error(d.error.message);
+    return d.candidates?.[0]?.content?.parts?.[0]?.text||null;
+  }catch(e){return null;}
+}
+async function loadGemCoach(){
+  if(!gemKey){document.getElementById('gemMsg').textContent='API key daalo — real AI coach activate hoga! 🤖';document.getElementById('gemMsg').classList.add('dim');return;}
+  var el=document.getElementById('gemMsg');
+  var done=S.tasks.filter(function(x){return x.done;}).length;
+  var prompt='Tu FocusLock ka friendly Gemini AI productivity coach hai. User: '+S.name+'. Tasks: '+S.tasks.length+' total, '+done+' done. Focus: '+S.focusMins+'min. Streak: '+S.streak+' din. Short motivational message do Hindi/Hinglish mein (2 lines max, emoji use karo). Direct baat karo.';
+  el.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';el.classList.remove('dim');
+  var reply=await callGemini(prompt);
+  el.textContent=reply||(S.name+' bhai, aaj ek bada goal set karo aur focus session shuru karo! 💪');
+}
+async function askGem(){
+  var inp=document.getElementById('gemInp'),btn=document.getElementById('gemSend'),q=inp.value.trim();
+  if(!q)return;
+  if(!gemKey){document.getElementById('apiModal').classList.add('on');toast('Pehle API key daalo!');return;}
+  inp.value='';btn.disabled=true;
+  var hist=document.getElementById('gemHist');
+  var ub=document.createElement('div');ub.className='bbl u';ub.textContent=q;hist.appendChild(ub);
+  var bb=document.createElement('div');bb.className='bbl b';bb.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';hist.appendChild(bb);hist.scrollTop=hist.scrollHeight;
+  var done=S.tasks.filter(function(x){return x.done;}).length;
+  var prompt='Tu FocusLock productivity coach hai. Casual Hinglish mein baat kar. User '+S.name+'. Tasks: '+done+'/'+S.tasks.length+' done. Focus: '+S.focusMins+'min. Streak: '+S.streak+'. User ne poocha: "'+q+'" — 2-3 line helpful reply do, emoji welcome.';
+  var reply=await callGemini(prompt);
+  bb.textContent=reply||'Gemini se connect nahi hua. API key check karo! 🔑';
+  hist.scrollTop=hist.scrollHeight;btn.disabled=false;
+}
+
+/* ══ APP INIT ══ */
+function initApp(){
+  renderTopbar();renderTasks();renderFriends();renderStats();renderStreak();renderBadges();initBar();restoreBlk();initPodWave();renderQuiz();renderFC();if(gemKey)loadGemCoach();else{document.getElementById('gemMsg').textContent='⚙️ button se Gemini API key daalo — free hai!';document.getElementById('gemMsg').classList.add('dim');}
+}
+
+/* ══ NAV ══ */
+function gS(n){
+  ['home','study','focus','blocker','friends','stats'].forEach(function(s){document.getElementById('s-'+s).classList.remove('on');document.getElementById('n-'+s).classList.remove('active');});
+  document.getElementById('s-'+n).classList.add('on');document.getElementById('n-'+n).classList.add('active');document.getElementById('ms').scrollTop=0;
+  if(n==='friends')renderFriends();if(n==='stats')renderStats();
+}
+
+/* ══ TOPBAR ══ */
+function renderTopbar(){
+  document.getElementById('topAv').textContent=S.avatar;document.getElementById('topNm').textContent=S.name;
+  document.getElementById('topPts').textContent=S.pts;document.getElementById('topStk').textContent=S.streak;
+}
+function addPts(n){S.pts+=n;document.getElementById('topPts').textContent=S.pts;save();}
+
+/* ══ TASKS ══ */
+function addTask(){
+  var inp=document.getElementById('taskInp'),v=inp.value.trim();
+  if(!v){inp.focus();return;}
+  S.tasks.push({text:v,done:false,id:Date.now()});inp.value='';save();renderTasks();toast('Task add hua! 📝');
+}
+function toggleTask(id){
+  var t=S.tasks.find(function(x){return x.id===id;});if(!t)return;
+  t.done=!t.done;
+  if(t.done){addPts(10);S.tasksTotal++;checkAch();toast('Task done! +10 pts ✅');if(gemKey)setTimeout(loadGemCoach,600);}
+  save();renderTasks();
+}
+function delTask(id){S.tasks=S.tasks.filter(function(x){return x.id!==id;});save();renderTasks();}
+function renderTasks(){
+  var list=document.getElementById('taskList');list.innerHTML='';
+  var done=S.tasks.filter(function(x){return x.done;}).length,total=S.tasks.length;
+  S.tasks.forEach(function(t){
+    var r=document.createElement('div');r.className='tr2';
+    r.innerHTML='<div class="chk'+(t.done?' on':'')+'" onclick="toggleTask('+t.id+')"></div>'+
+      '<div class="tt'+(t.done?' done':'')+'">'+esc(t.text)+'</div>'+
+      '<button class="del-btn" onclick="delTask('+t.id+')">×</button>';
+    list.appendChild(r);
+  });
+  var pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('taskProg').style.width=pct+'%';
+  document.getElementById('taskLbl').textContent=done+' of '+total+' complete';
+  document.getElementById('stT').textContent=done+'/'+total;
+  document.getElementById('stR').textContent='#'+getRank();
+  var c=document.getElementById('hCoach');
+  if(total===0)c.textContent=S.name+' bhai, pehla task add karo — journey shuru hogi! 💪';
+  else if(done===total)c.textContent='WAH '+S.name+'! Sab tasks done! Apps unlock! Tu legend! 🏆';
+  else c.textContent=S.name+' bhai, '+pct+'% done! '+(total-done)+' task'+(total-done>1?'s':'')+' aur — tab Instagram unlock! 💪';
+}
+
+/* ══ STUDY AI ══ */
+var uploadedFiles=[];
+function simUpload(){
+  var names=['Physics_Ch3.pdf','Maths_Notes.txt','Chemistry_Ch2.pdf','Bio_Notes.pdf','History.txt'];
+  var nm=names[uploadedFiles.length%names.length]+'_'+Date.now().toString().slice(-3);
+  uploadedFiles.push(nm);renderFiles();toast('File upload ho gayi! 📖');
+  document.getElementById('studyCoach').textContent='Notes mil gayi! Flashcards, Quiz, Podcast, Q&A — sab ready! 🎓';
+}
+function renderFiles(){
+  var el=document.getElementById('fileList');el.innerHTML='';
+  uploadedFiles.forEach(function(f,i){
+    var d=document.createElement('div');d.className='sc-chip';
+    d.innerHTML='<div class="sc-ico">📄</div><div class="sc-nm">'+f+'</div><div class="sc-sz">1.2 MB</div>'+
+      '<button class="sc-del" onclick="removeFile('+i+')">×</button>';
+    el.appendChild(d);
+  });
+}
+function removeFile(i){uploadedFiles.splice(i,1);renderFiles();}
+function showSub(s){
+  document.getElementById('st-home').style.display='none';
+  ['fc','quiz','pod','qa'].forEach(function(x){document.getElementById('st-'+x).style.display='none';});
+  document.getElementById('st-'+s).style.display='block';
+  if(s==='fc')renderFC();if(s==='quiz')renderQuiz();
+}
+function hideSub(){['fc','quiz','pod','qa'].forEach(function(x){document.getElementById('st-'+x).style.display='none';});document.getElementById('st-home').style.display='';}
+
+/* flashcards */
+var fcIdx=0,fcFlipped=false,fcSeen=1;
+function renderFC(){
+  var c=CARDS[fcIdx];
+  document.getElementById('fcTxt').textContent=fcFlipped?c.a:c.q;
+  document.getElementById('fcSide').textContent=fcFlipped?'ANSWER ✓':'QUESTION — tap to flip';
+  document.getElementById('fcHint').textContent=fcFlipped?'Tap to go back':'Tap karo to see answer';
+  document.getElementById('fcCtr').textContent=(fcIdx+1)+' / '+CARDS.length;
+  fcFlipped=false;
+}
+function flipCard(){
+  var c=CARDS[fcIdx];
+  if(!fcFlipped){document.getElementById('fcTxt').textContent=c.a;document.getElementById('fcSide').textContent='ANSWER ✓';document.getElementById('fcHint').textContent='Tap to go back';fcFlipped=true;}
+  else{renderFC();}
+}
+function nextCard(){fcIdx=(fcIdx+1)%CARDS.length;fcSeen=Math.min(CARDS.length,fcSeen+1);document.getElementById('fcProg').style.width=Math.round(fcSeen/CARDS.length*100)+'%';document.getElementById('fcLbl').textContent=fcSeen+' of '+CARDS.length+' seen';renderFC();}
+function prevCard(){fcIdx=(fcIdx-1+CARDS.length)%CARDS.length;renderFC();}
+
+/* quiz */
+var qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  if(qIdx>=QUIZ.length){document.getElementById('qTxt').textContent='Quiz khatam! Score: '+qScore+'/'+QUIZ.length+' 🎉';document.getElementById('qOpts').innerHTML='';document.getElementById('qNext').style.display='none';return;}
+  var q=QUIZ[qIdx];document.getElementById('qTxt').textContent=q.q;document.getElementById('qNum').textContent=qIdx+1;
+  var opts=document.getElementById('qOpts');opts.innerHTML='';
+  q.o.forEach(function(op,i){var d=document.createElement('div');d.className='q-opt';d.textContent=op;d.onclick=function(){ansQ(d,i===q.a);};opts.appendChild(d);});
+  document.getElementById('qNext').style.display='none';qAnswered=false;
+}
+function ansQ(el,ok){if(qAnswered)return;qAnswered=true;if(ok){el.classList.add('ok');qScore++;document.getElementById('qScore').textContent=qScore;addPts(20);toast('Sahi! +20 pts ✅');}else{el.classList.add('no');document.querySelectorAll('.q-opt')[QUIZ[qIdx].a].classList.add('ok');toast('Galat — sahi answer dekho ❌');}document.getElementById('qNext').style.display='block';}
+function nextQ(){qIdx++;renderQuiz();}
+
+/* QA chat */
+var qaRep=0;
+function sendQA(){
+  var inp=document.getElementById('qaInp'),v=inp.value.trim();if(!v)return;inp.value='';
+  var chat=document.getElementById('qaChat');
+  var ub=document.createElement('div');ub.className='qa-b qa-us';ub.textContent=v;chat.appendChild(ub);
+  setTimeout(function(){var ab=document.createElement('div');ab.className='qa-b qa-ai';ab.textContent=QA_REPLIES[qaRep%QA_REPLIES.length];qaRep++;chat.appendChild(ab);chat.scrollTop=chat.scrollHeight;},600);
+}
+
+/* podcast */
+var podPlaying=false,podPct=0,podInt=null;
+function initPodWave(){var w=document.getElementById('podWave');[14,22,10,28,18,8,30,16,20,12,24,10,28,14,20,18,26,12].forEach(function(h,i){var b=document.createElement('div');b.className='pod-bar'+(i<6?' ac':'');b.style.height=h+'px';if(i<6)b.style.animationDelay=(i*.09)+'s';w.appendChild(b);});}
+function togPod(){
+  podPlaying=!podPlaying;
+  var ico=document.getElementById('podIco');
+  if(podPlaying){ico.innerHTML='<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';podInt=setInterval(function(){podPct=Math.min(100,podPct+.3);document.getElementById('podPf').style.width=podPct+'%';var tot=480,cur=Math.round(podPct/100*tot),m=Math.floor(cur/60),s=cur%60;document.getElementById('podTime').textContent=m+':'+(s<10?'0':'')+s+' / 8:00';if(podPct>=100){clearInterval(podInt);podPlaying=false;ico.innerHTML='<path d="M8 5v14l11-7z"/>';}},250);}
+  else{clearInterval(podInt);ico.innerHTML='<path d="M8 5v14l11-7z"/>';}
+}
+function seekPod(e){var b=e.currentTarget;podPct=Math.round(e.offsetX/b.offsetWidth*100);document.getElementById('podPf').style.width=podPct+'%';}
+
+/* ══ FOCUS TIMER ══ */
+var timerTotal=25*60,timerSecs=25*60,timerOn=false,timerInt=null,sessLabel='Pomodoro';
+function selMood(el,i){document.querySelectorAll('.mb').forEach(function(b){b.classList.remove('sel');});el.classList.add('sel');document.getElementById('moodCoach').textContent=MOOD_MSGS[i];timerTotal=MOOD_MINS[i]*60;timerSecs=timerTotal;updTimer();}
+function selSess(el,m,l){document.querySelectorAll('.so').forEach(function(s){s.classList.remove('sel');});el.classList.add('sel');sessLabel=l;timerTotal=m*60;timerSecs=timerTotal;updTimer();}
+function togTimer(){
+  var btn=document.getElementById('startBtn');
+  if(!timerOn){
+    timerOn=true;btn.textContent='⏹ End Session';btn.classList.add('run');document.getElementById('timerLbl').textContent=sessLabel+' chal raha hai...';
+    timerInt=setInterval(function(){
+      if(timerSecs>0){timerSecs--;updTimer();}
+      else{clearInterval(timerInt);timerOn=false;btn.textContent='▶ Start Focus Session';btn.classList.remove('run');document.getElementById('timerLbl').textContent='Session complete! Shabash! 🎉';
+        var m=Math.round(timerTotal/60);S.focusMins+=m;S.dailyFocus[6]=(S.dailyFocus[6]||0)+m;S.streak++;addPts(50);checkAch();save();renderStats();document.getElementById('topStk').textContent=S.streak;
+        toast('Session done! +50 pts 🎉');if(gemKey)setTimeout(loadGemCoach,800);}
+    },1000);
+  }else{clearInterval(timerInt);timerOn=false;timerSecs=timerTotal;btn.textContent='▶ Start Focus Session';btn.classList.remove('run');document.getElementById('timerLbl').textContent='Session ready hai';updTimer();}
+}
+function updTimer(){
+  var m=Math.floor(timerSecs/60),s=timerSecs%60;document.getElementById('timerDisp').textContent=m+':'+(s<10?'0':'')+s;
+  var c=2*Math.PI*62,p=timerTotal>0?timerSecs/timerTotal:1;document.getElementById('timerRing').setAttribute('stroke-dashoffset',Math.round(c*(1-p)));
+}
+
+/* ══ BLOCKER ══ */
+function restoreBlk(){S.blkStates.forEach(function(on,i){var inp=document.querySelector('#appList .ar2:nth-child('+(i+1)+') input');if(inp){inp.checked=on;var st=document.getElementById('as'+i);if(st){st.textContent=on?'Blocked':'Allowed';st.className='ast '+(on?'blk':'alw');}}});}
+function updBlk(inp,i){S.blkStates[i]=inp.checked;var st=document.getElementById('as'+i);if(st){st.textContent=inp.checked?'Blocked':'Allowed';st.className='ast '+(inp.checked?'blk':'alw');}document.getElementById('stB').textContent=S.blkStates.filter(Boolean).length;save();}
+
+/* ══ FRIENDS ══ */
+function addFriend(){
+  var inp=document.getElementById('frInp'),nm=inp.value.trim();
+  if(!nm){inp.focus();return;}
+  if(nm.toLowerCase()===S.name.toLowerCase()){toast('Yeh tu khud hai! 😄');return;}
+  if(S.friends.find(function(f){return f.name.toLowerCase()===nm.toLowerCase();})){toast('Pehle se hai! 👥');return;}
+  var av=AVS.filter(function(a){return a!==S.avatar;})[Math.floor(Math.random()*11)];
+  S.friends.push({name:nm,avatar:av,pts:Math.floor(Math.random()*800)+100,id:Date.now()});
+  inp.value='';save();renderFriends();checkAch();toast(nm+' add ho gaya! 🎉');
+}
+function removeFriend(id){S.friends=S.friends.filter(function(f){return f.id!==id;});save();renderFriends();}
+function getRank(){if(S.friends.length===0)return 1;var all=S.friends.map(function(f){return f.pts;}).concat([S.pts]);all.sort(function(a,b){return b-a;});return all.indexOf(S.pts)+1;}
+function renderFriends(){
+  var list=document.getElementById('frList'),empty=document.getElementById('frEmpty');list.innerHTML='';
+  var all=S.friends.map(function(f){return{name:f.name,avatar:f.avatar,pts:f.pts,id:f.id,isMe:false};});
+  all.push({name:S.name,avatar:S.avatar,pts:S.pts,id:'me',isMe:true});
+  all.sort(function(a,b){return b.pts-a.pts;});
+  empty.style.display=S.friends.length===0?'block':'none';
+  all.forEach(function(f,i){
+    var rk=i+1,rkCls=rk===1?'r1':rk===2?'r2':rk===3?'r3':'',rkEmoji=rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk;
+    var card=document.createElement('div');card.className='fr-card'+(f.isMe?' me':'');
+    card.innerHTML='<div class="f-rk '+rkCls+'">'+rkEmoji+'</div><div class="f-av">'+f.avatar+'</div>'+
+      '<div class="f-inf"><div class="f-nm">'+esc(f.name)+(f.isMe?'<span class="me-bdg">Tu</span>':'')+'</div><div class="f-pts">⚡ '+f.pts+' pts</div></div>'+
+      (!f.isMe?'<button class="f-del" onclick="removeFriend('+f.id+')">×</button>':'');
+    list.appendChild(card);
+  });
+  document.getElementById('stR').textContent='#'+getRank();
+}
+
+/* ══ PROFILE ══ */
+function openProf(){document.getElementById('pmAv').textContent=S.avatar;document.getElementById('pmNm').value=S.name;document.getElementById('pmPts').textContent=S.pts;document.getElementById('pmTasks').textContent=S.tasksTotal;document.getElementById('pmStreak').textContent=S.streak;initProfPicker();document.getElementById('profModal').classList.add('on');}
+function closeProf(){document.getElementById('profModal').classList.remove('on');}
+function closeProfOut(e){if(e.target===document.getElementById('profModal'))closeProf();}
+function initProfPicker(){var pick=document.getElementById('pmPick');pick.innerHTML='';AVS.forEach(function(av){var d=document.createElement('div');d.className='pm-av-o'+(av===S.avatar?' sel':'');d.textContent=av;d.onclick=function(){document.querySelectorAll('.pm-av-o').forEach(function(x){x.classList.remove('sel');});d.classList.add('sel');};pick.appendChild(d);});}
+function saveProf(){var nm=document.getElementById('pmNm').value.trim();if(!nm){toast('Naam khali nahi!');return;}var sel=document.querySelector('.pm-av-o.sel');S.name=nm;if(sel)S.avatar=sel.textContent;save();renderTopbar();renderTasks();renderFriends();closeProf();toast('Profile save! ✓');}
+
+/* ══ STATS ══ */
+function renderStats(){
+  var fm=S.focusMins||0;
+  document.getElementById('wkF').textContent=fm>=60?Math.floor(fm/60)+'h '+(fm%60)+'m':fm+'m';
+  document.getElementById('wkT').textContent=S.tasksTotal||0;
+  document.getElementById('wkS').textContent=S.streak||0;
+  document.getElementById('wkC').textContent=S.tasksTotal>0?Math.min(100,Math.round(S.tasksTotal*10))+'%':'0%';
+  document.getElementById('stF').textContent=fm>=60?Math.floor(fm/60)+'h':fm+'m';
+  document.getElementById('stB').textContent=(S.blkStates||[]).filter(Boolean).length;
+  var ins=document.getElementById('statsIns');
+  if(S.tasksTotal===0&&S.focusMins===0)ins.textContent='Abhi koi data nahi hai. Tasks aur focus sessions karo — tab AI insight milega! 📊';
+  else ins.textContent=S.name+' bhai, '+S.focusMins+' min focus kiya aur '+S.tasksTotal+' tasks done! '+(S.streak>0?'🔥 '+S.streak+' din streak!':'Aaj pehla session karo!');
+  initBar();renderAch();
+}
+function initBar(){
+  var w=document.getElementById('barChart');w.innerHTML='';
+  var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],data=S.dailyFocus||[0,0,0,0,0,0,0],mx=Math.max(Math.max.apply(null,data),1);
+  days.forEach(function(d,i){var col=document.createElement('div');col.className='bc-col';var h=Math.max(Math.round(data[i]/mx*60),3);col.innerHTML='<div class="bc-f'+(i===6?' td':'')+'" style="height:'+h+'px"></div><div class="bc-d">'+d+'</div>';w.appendChild(col);});
+}
+function renderStreak(){
+  var r=document.getElementById('stkRow');r.innerHTML='';
+  var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],today=new Date().getDay(),todayIdx=(today+6)%7;
+  days.forEach(function(d,i){var el=document.createElement('div');el.className='sd '+(i<(S.streak%7)?'on':i===todayIdx?'td':'off');el.textContent=d[0];r.appendChild(el);});
+}
+
+/* ══ ACHIEVEMENTS ══ */
+var ACH_DEF=[
+  {id:'first_task',icon:'🎯',text:'Pehla task complete kiya!'},
+  {id:'five_tasks',icon:'🌟',text:'5 tasks done — solid progress!'},
+  {id:'ten_tasks',icon:'💎',text:'10 tasks done — tu consistent!'},
+  {id:'one_hour',icon:'⚡',text:'1 ghanta focus kiya — legend!'},
+  {id:'streak3',icon:'🔥',text:'3 din ki streak!'},
+  {id:'first_friend',icon:'👥',text:'Pehla dost add kiya!'},
+];
+function checkAch(){
+  var a=S.achievements||[];
+  function add(id,msg){if(!a.includes(id)){a.push(id);toast(msg);}}
+  if(S.tasksTotal>=1)add('first_task','🏆 Achievement: Pehla task done!');
+  if(S.tasksTotal>=5)add('five_tasks','🌟 Achievement: 5 tasks!');
+  if(S.tasksTotal>=10)add('ten_tasks','💎 Achievement: 10 tasks!');
+  if(S.focusMins>=60)add('one_hour','⚡ Achievement: 1 ghanta focus!');
+  if(S.streak>=3)add('streak3','🔥 Achievement: 3 din streak!');
+  if(S.friends.length>=1)add('first_friend','👥 Achievement: Pehla dost!');
+  S.achievements=a;save();
+}
+function renderAch(){
+  var el=document.getElementById('achList');el.innerHTML='';var a=S.achievements||[];
+  ACH_DEF.forEach(function(ac){var earned=a.includes(ac.id);var kp=document.createElement('div');kp.className='kp';kp.innerHTML='<div class="kd" style="background:'+(earned?'var(--t)':'var(--tx3)')+'"></div><div class="kt" style="color:'+(earned?'var(--tx)':'var(--tx3)')+'">'+ac.icon+' '+ac.text+(earned?' ✓':'')+'</div>';el.appendChild(kp);});
+}
+function renderBadges(){
+  var el=document.getElementById('bdgGrid');el.innerHTML='';var a=S.achievements||[];
+  ACH_DEF.forEach(function(ac){var on=a.includes(ac.id);var d=document.createElement('div');d.className='bc2'+(on?' on':'');d.innerHTML='<span class="bi">'+ac.icon+'</span><div class="bn">'+ac.text.split('!')[0]+'</div>';el.appendChild(d);});
+}
+
+/* ══ HELPERS ══ */
+function esc(s){return s.replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2600);}
+
+/* ══ BOOT ══ */
+load();initOb();
+if(S.name){document.getElementById('ob').style.display='none';document.getElementById('shell').classList.add('on');initApp();}
+updTimer();
+</script>
+</body>
+</html>
